@@ -1,0 +1,33 @@
+---
+driver:
+  name: docker
+platforms:
+  - name: gw
+    image: debian13-systemd-wireguard
+    pre_build_image: false
+    dockerfile: Dockerfile.j2
+    privileged: true
+    cgroupns_mode: host
+    command: /sbin/init
+    tty: true
+    volumes:
+      - "/sys/fs/cgroup:/sys/fs/cgroup:rw"
+    env:
+      container: docker
+provisioner:
+  name: ansible
+  env:
+    ANSIBLE_ROLES_PATH: ${MOLECULE_PROJECT_DIRECTORY}/..
+    ANSIBLE_COLLECTIONS_PATH: ${MOLECULE_PROJECT_DIRECTORY}/../../collections
+verifier:
+  name: ansible
+
+scenario:
+  test_sequence:
+    - destroy
+    - syntax
+    - create
+    - converge
+    - idempotence
+    - verify
+    - destroy

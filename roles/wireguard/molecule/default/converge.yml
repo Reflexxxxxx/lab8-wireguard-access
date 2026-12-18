@@ -1,0 +1,27 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  vars:
+    wireguard_interface: wg0
+    wireguard_listen_port: 51820
+    wireguard_net: 10.0.8.0/24
+    wireguard_keepalive: 25
+    wireguard_role: gateway
+    wireguard_address: 10.0.8.1/24
+    wireguard_gateway: gw
+    wireguard_peers:
+      - name: gw
+        overlay_ip: 10.0.8.1
+        pubkey: "gmTmUaO8lH9eSWgSNHAnFu52i/JE/YIS3JGQHFucTyY="
+      - name: node1
+        overlay_ip: 10.0.8.11
+        pubkey: "TpurWAHph4Cwa/HySt4NkKbnKhIdgpuD7DJJg5Yhl3k="
+    vault_wireguard_keys:
+      gw: "KPlwxIIp8Odr/QroiZ/DObg/wlh1JmQXOCnOkU2mKGQ="
+    vault_wireguard_psks:
+      gw-node1: "nniPm4/CnaCjvJqRrJbXN3W9HTsAwyWzyrfyaHqbuK4="
+  tasks:
+    - name: Apply the wireguard role
+      ansible.builtin.include_role:
+        name: wireguard

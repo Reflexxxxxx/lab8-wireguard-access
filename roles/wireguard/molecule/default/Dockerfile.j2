@@ -1,0 +1,17 @@
+FROM debian:13
+ENV DEBIAN_FRONTEND=noninteractive
+ENV container=docker
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      systemd \
+      systemd-sysv \
+      dbus \
+      python3 \
+      sudo \
+      iproute2 \
+      wireguard-tools \
+      ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && rm -f /etc/systemd/system/getty.target.wants/getty@tty1.service
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]
