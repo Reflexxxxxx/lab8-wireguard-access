@@ -1,0 +1,5 @@
+---
+- name: Reload nftables
+  ansible.builtin.systemd_service:
+    name: "{{ gateway_fw_service }}"
+    state: restarted

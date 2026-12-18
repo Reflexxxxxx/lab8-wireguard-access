@@ -1,0 +1,7 @@
+---
+- name: Install WireGuard tooling
+  ansible.builtin.import_tasks: install.yml
+- name: Render interface configuration
+  ansible.builtin.import_tasks: configure.yml
+- name: Validate the tunnel
+  ansible.builtin.import_tasks: validate.yml

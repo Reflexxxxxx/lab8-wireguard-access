@@ -1,0 +1,24 @@
+# {{ ansible_managed }}
+[Interface]
+Address = {{ wireguard_address }}
+ListenPort = {{ wireguard_listen_port }}
+PrivateKey = {{ vault_wireguard_keys[inventory_hostname] }}
+{% if wireguard_role == 'gateway' %}
+
+{% for peer in wireguard_my_peers %}
+[Peer]
+# {{ peer.name }}
+PublicKey = {{ peer.pubkey }}
+PresharedKey = {{ vault_wireguard_psks[[inventory_hostname, peer.name] | sort | join('-')] }}
+AllowedIPs = {{ peer.overlay_ip }}/32
+{% endfor %}
+{% else %}
+
+[Peer]
+# {{ wireguard_gateway }}
+PublicKey = {{ (wireguard_peers | selectattr('name', 'equalto', wireguard_gateway) | first).pubkey }}
+PresharedKey = {{ vault_wireguard_psks[[inventory_hostname, wireguard_gateway] | sort | join('-')] }}
+Endpoint = {{ hostvars[wireguard_gateway]['ansible_host'] }}:{{ hostvars[wireguard_gateway]['wireguard_listen_port'] }}
+AllowedIPs = {{ wireguard_net }}
+PersistentKeepalive = {{ wireguard_keepalive }}
+{% endif %}

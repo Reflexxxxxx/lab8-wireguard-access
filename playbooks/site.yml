@@ -1,6 +1,25 @@
 ---
+
 - name: Baseline users and SSH hardening
   hosts: wireguard
   become: true
   roles:
     - baseline
+
+- name: WireGuard tunnels on all nodes
+  hosts: wireguard
+  become: true
+  roles:
+    - wireguard
+
+- name: Gateway firewall and forwarding
+  hosts: vpn_gw
+  become: true
+  roles:
+    - gateway_fw
+
+- name: Demo services used to verify the access matrix
+  hosts: vpn_nodes
+  become: true
+  roles:
+    - demo_service

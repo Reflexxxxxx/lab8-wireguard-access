@@ -34,3 +34,5 @@ mgmt_subnets:
   - 192.168.56.0/24
 
 ops_public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDbm9EFe+3rwJGEhMsUnOamm0RbHriE5wqPq/qv7YMCy netops@lab8"
+
+wireguard_gateway: gw

@@ -1,0 +1,5 @@
+---
+- name: Restart demo service
+  ansible.builtin.systemd_service:
+    name: "{{ demo_service_name }}"
+    state: restarted

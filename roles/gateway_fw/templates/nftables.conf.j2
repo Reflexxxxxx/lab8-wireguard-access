@@ -1,0 +1,37 @@
+# {{ ansible_managed }}
+flush ruleset
+table inet lab8_filter {
+    chain input {
+        type filter hook input priority 0; policy drop;
+        iif "lo" accept
+        ct state established,related accept
+        # DHCP client on the NAT interface
+        udp sport 67 udp dport 68 accept
+        # management SSH from the LAN must survive any matrix change
+{% for sub in mgmt_subnets %}
+        ip saddr {{ sub }} tcp dport 22 accept
+{% endfor %}
+        # diagnostics from the management network
+{% for sub in mgmt_subnets %}
+        ip saddr {{ sub }} icmp type echo-request accept
+{% endfor %}
+        # WireGuard transport traffic
+{% for sub in mgmt_subnets %}
+        ip saddr {{ sub }} udp dport {{ wireguard_listen_port }} accept
+{% endfor %}
+        # diagnostics from the tunnel
+        ip saddr {{ wireguard_net }} ip protocol icmp accept
+    }
+    chain forward {
+        type filter hook forward priority 0; policy drop;
+        ct state established,related accept
+{% for rule in fw_matrix %}
+        # {{ rule.comment }}
+        ip saddr {{ hostvars[rule.src]['wireguard_address'] | regex_replace('/.*', '') }} ip daddr {{ hostvars[rule.dst]['wireguard_address'] | regex_replace('/.*', '') }} {{ rule.proto }} dport {{ rule.port }} accept
+{% endfor %}
+        # diagnostics between tunnel peers
+        iifname "{{ wireguard_interface }}" oifname "{{ wireguard_interface }}" ip saddr {{ wireguard_net }} ip daddr {{ wireguard_net }} ip protocol icmp accept
+        # default deny for everything else crossing the gateway
+        iifname "{{ wireguard_interface }}" oifname "{{ wireguard_interface }}" drop
+    }
+}

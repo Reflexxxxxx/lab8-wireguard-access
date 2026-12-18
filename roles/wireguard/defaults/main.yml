@@ -1,0 +1,6 @@
+---
+wireguard_interface: wg0
+wireguard_listen_port: 51820
+wireguard_net: 10.0.8.0/24
+wireguard_keepalive: 25
+wireguard_conf_path: "/etc/wireguard/{{ wireguard_interface }}.conf"

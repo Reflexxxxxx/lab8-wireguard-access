@@ -1,0 +1,3 @@
+---
+gateway_fw_conf_path: /etc/nftables.conf
+gateway_fw_service: nftables

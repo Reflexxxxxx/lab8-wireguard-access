@@ -1,0 +1,47 @@
+---
+- name: Create service user
+  ansible.builtin.user:
+    name: "{{ demo_service_user }}"
+    system: true
+    shell: /usr/sbin/nologin
+    home: /var/lib/{{ demo_service_user }}
+    create_home: true
+- name: Create web root
+  ansible.builtin.file:
+    path: /var/lib/{{ demo_service_user }}/www
+    state: directory
+    owner: "{{ demo_service_user }}"
+    group: "{{ demo_service_user }}"
+    mode: "0755"
+- name: Place the index page
+  ansible.builtin.copy:
+    content: |
+      demo service on {{ inventory_hostname }} port {{ demo_port }}
+    dest: /var/lib/{{ demo_service_user }}/www/index.html
+    owner: "{{ demo_service_user }}"
+    group: "{{ demo_service_user }}"
+    mode: "0644"
+- name: Install the systemd unit
+  ansible.builtin.copy:
+    content: |
+      [Unit]
+      Description=LAB8 demo web service on port {{ demo_port }}
+      After=network.target
+      [Service]
+      User={{ demo_service_user }}
+      WorkingDirectory=/var/lib/{{ demo_service_user }}/www
+      ExecStart=/usr/bin/python3 -m http.server {{ demo_port }} --bind 0.0.0.0
+      Restart=on-failure
+      [Install]
+      WantedBy=multi-user.target
+    dest: /etc/systemd/system/{{ demo_service_name }}.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart demo service
+- name: Enable and start the demo service
+  ansible.builtin.systemd_service:
+    name: "{{ demo_service_name }}"
+    enabled: true
+    state: started
+    daemon_reload: true

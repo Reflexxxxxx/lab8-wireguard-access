@@ -1,0 +1,21 @@
+---
+- name: Read the WireGuard interface state
+  ansible.builtin.command:
+    cmd: wg show {{ wireguard_interface }}
+  changed_when: false
+  register: wireguard_state
+
+- name: Read the tunnel interface addresses
+  ansible.builtin.command:
+    cmd: ip -4 -o addr show dev {{ wireguard_interface }}
+  changed_when: false
+  register: wireguard_ifaddr
+
+- name: Assert the tunnel is up with the expected address and peers
+  ansible.builtin.assert:
+    that:
+      - '("interface: " ~ wireguard_interface) in wireguard_state.stdout'
+      - "wireguard_address.split('/')[0] in wireguard_ifaddr.stdout"
+      - "wireguard_state.stdout.count('peer:') == (wireguard_my_peers | length)"
+    success_msg: "{{ wireguard_interface }} up with {{ wireguard_address }}, peers={{ wireguard_my_peers | length }}"
+    fail_msg: "{{ wireguard_interface }} is not configured as expected"

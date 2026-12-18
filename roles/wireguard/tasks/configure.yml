@@ -1,0 +1,23 @@
+---
+- name: Collect the peer list for this host
+  ansible.builtin.set_fact:
+    wireguard_my_peers: >-
+      {{ (wireguard_peers | rejectattr('name', 'equalto', inventory_hostname) | list)
+         if wireguard_role == 'gateway'
+         else (wireguard_peers | selectattr('name', 'equalto', wireguard_gateway) | list) }}
+
+- name: Render the WireGuard configuration
+  ansible.builtin.template:
+    src: wg.conf.j2
+    dest: "{{ wireguard_conf_path }}"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  notify: Restart wg-quick
+
+- name: Enable and start the tunnel
+  ansible.builtin.systemd_service:
+    name: "wg-quick@{{ wireguard_interface }}"
+    enabled: true
+    state: started
