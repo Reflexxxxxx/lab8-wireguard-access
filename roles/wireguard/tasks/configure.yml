@@ -5,7 +5,6 @@
       {{ (wireguard_peers | rejectattr('name', 'equalto', inventory_hostname) | list)
          if wireguard_role == 'gateway'
          else (wireguard_peers | selectattr('name', 'equalto', wireguard_gateway) | list) }}
-
 - name: Render the WireGuard configuration
   ansible.builtin.template:
     src: wg.conf.j2
@@ -15,9 +14,29 @@
     mode: "0600"
   no_log: true
   notify: Restart wg-quick
-
+- name: Apply a pending restart before continuing
+  ansible.builtin.meta: flush_handlers
 - name: Enable and start the tunnel
   ansible.builtin.systemd_service:
     name: "wg-quick@{{ wireguard_interface }}"
     enabled: true
     state: started
+- name: Read the live listen port
+  ansible.builtin.command:
+    cmd: wg show {{ wireguard_interface }} listen-port
+  changed_when: false
+  failed_when: false
+  register: wireguard_live_port
+- name: Read the live peer list
+  ansible.builtin.command:
+    cmd: wg show {{ wireguard_interface }} peers
+  changed_when: false
+  failed_when: false
+  register: wireguard_live_peers
+- name: Restart the tunnel when the live state diverges from the rendered configuration
+  ansible.builtin.systemd_service:
+    name: "wg-quick@{{ wireguard_interface }}"
+    state: restarted
+  when: >-
+    (wireguard_live_port.stdout | trim | int(0)) != (wireguard_listen_port | int)
+    or (wireguard_live_peers.stdout_lines | length) != (wireguard_my_peers | length)
