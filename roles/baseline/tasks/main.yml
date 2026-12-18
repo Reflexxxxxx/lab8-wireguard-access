@@ -1,0 +1,24 @@
+---
+- name: Create operations user
+  ansible.builtin.user:
+    name: "{{ baseline_user }}"
+    password: "{{ vault_ops_password | password_hash('sha512', baseline_password_salt) }}"
+    groups: "{{ baseline_groups }}"
+    append: true
+    shell: /bin/bash
+    state: present
+  no_log: true
+
+- name: Install SSH public key for the operations user
+  ansible.posix.authorized_key:
+    user: "{{ baseline_user }}"
+    key: "{{ ops_public_key }}"
+    state: present
+
+- name: Harden sshd - forbid direct root login
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    line: "PermitRootLogin no"
+    regexp: '^#?PermitRootLogin'
+    validate: "/usr/sbin/sshd -t -f %s"
+  notify: Restart sshd

@@ -1,0 +1,6 @@
+---
+- name: Baseline users and SSH hardening
+  hosts: wireguard
+  become: true
+  roles:
+    - baseline

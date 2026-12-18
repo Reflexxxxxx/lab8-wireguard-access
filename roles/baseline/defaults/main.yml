@@ -1,0 +1,5 @@
+---
+baseline_user: netops
+baseline_groups:
+  - sudo
+baseline_password_salt: lab8salt

@@ -7,5 +7,30 @@ wireguard_listen_port: 51820
 wireguard_net: 10.0.8.0/24
 wireguard_keepalive: 25
 
+wireguard_peers:
+  - name: gw
+    overlay_ip: 10.0.8.1
+    pubkey: "CKiH5RH1Xru1zPgAGYOsXNUUrQLo04MQul6cznkJExA="
+  - name: node1
+    overlay_ip: 10.0.8.11
+    pubkey: "ByEDfUB+DlOGmldUxEdY/s9QLVAUeCrCFRuGLLZqQWg="
+  - name: node2
+    overlay_ip: 10.0.8.12
+    pubkey: "ISKLZEsqNlOcB516nMcOkL4a7XmZaodNaw4oNzzVwXo="
+
+fw_matrix:
+  - src: node1
+    dst: node2
+    proto: tcp
+    port: 8080
+    comment: "node1 -> demo web on node2"
+  - src: node2
+    dst: node1
+    proto: tcp
+    port: 9090
+    comment: "node2 -> demo web on node1"
+
 mgmt_subnets:
   - 192.168.56.0/24
+
+ops_public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDbm9EFe+3rwJGEhMsUnOamm0RbHriE5wqPq/qv7YMCy netops@lab8"
