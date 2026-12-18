@@ -23,12 +23,10 @@ fw_matrix:
     dst: node2
     proto: tcp
     port: 8080
-    comment: "node1 -> demo web on node2"
   - src: node2
     dst: node1
     proto: tcp
     port: 9090
-    comment: "node2 -> demo web on node1"
 
 mgmt_subnets:
   - 192.168.56.0/24

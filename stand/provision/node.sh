@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# provision/node.sh <ip> <fqdn>
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 IP="${1:?ip required}"
