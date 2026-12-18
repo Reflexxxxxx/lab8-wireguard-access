@@ -1,0 +1,5 @@
+.vault_pass.txt
+keys/
+collections/
+*.retry
+__pycache__/

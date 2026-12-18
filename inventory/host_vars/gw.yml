@@ -1,0 +1,4 @@
+---
+wireguard_address: 10.0.8.1/24
+wireguard_role: gateway
+ip_forward: true

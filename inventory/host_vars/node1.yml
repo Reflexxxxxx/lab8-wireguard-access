@@ -1,0 +1,5 @@
+---
+wireguard_address: 10.0.8.11/24
+wireguard_role: node
+ip_forward: false
+demo_port: 9090

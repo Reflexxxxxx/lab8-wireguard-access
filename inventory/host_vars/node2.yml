@@ -1,0 +1,5 @@
+---
+wireguard_address: 10.0.8.12/24
+wireguard_role: node
+ip_forward: false
+demo_port: 8080
